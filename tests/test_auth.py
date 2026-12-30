@@ -241,3 +241,38 @@ def test_legacy_project_can_be_given_only_my_group(client):
     page = client.get(done.headers["location"]).text
     assert "Project group updated" in page
     assert f'value="{TEST_GROUP_DN}" selected' in page
+
+
+# --------------------------------------------------------------------------- central login app
+def test_central_login_is_switched_on_by_settings(tmp_path):
+    """A fresh interpreter, because app.auth reads its settings on import."""
+    import os
+    import subprocess
+    import sys
+
+    script = """
+from fastapi.testclient import TestClient
+from app import db
+from app.main import app
+db.init_db()
+client = TestClient(app, base_url="http://localhost:8000", follow_redirects=False)
+assert client.get("/").status_code == 200
+assert client.get("/upload").headers["location"] == "/login?next=%2Fupload"
+page = client.get("/login?next=/upload")  # nothing listens at the issuer
+assert page.status_code == 503, page.status_code
+assert "<strong>RefBase</strong>" in page.text and "Try again" in page.text
+assert 'name="password"' not in page.text
+assert client.post("/login", data={"username": "a", "password": "b"}).status_code == 405
+"""
+    env = {
+        **os.environ,
+        "REFBASE_DATA_DIR": str(tmp_path),
+        "REFBASE_LOGIN_ISSUER": "http://localhost:1",
+        "REFBASE_LOGIN_CLIENT_ID": "refbase",
+        "REFBASE_LOGIN_CLIENT_SECRET": "x" * 32,
+        "REFBASE_LOGIN_APP_URL": "http://localhost:8000",
+    }
+    done = subprocess.run(
+        [sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=60
+    )
+    assert done.returncode == 0, done.stderr

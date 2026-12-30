@@ -161,11 +161,33 @@ Anyone on the network can browse, search and export. Adding or changing anything
 projects needs a login with your NCBJ account — the same username and password
 as for Windows and e-mail.
 
+There are two ways to run it:
+
+- **Through the central login app** (`server/` in the ncbj_login repository), when
+  `REFBASE_LOGIN_ISSUER` is set. "Log in" opens the login app, which returns the
+  user to RefBase; RefBase never sees the password. "Log out" ends both sessions.
+- **Directly against Active Directory**, when it is not. RefBase asks for the
+  password itself, using the `REFBASE_LDAP_*` settings.
+
+| Variable | Development value |
+|---|---|
+| `REFBASE_LOGIN_ISSUER` | `http://localhost:3001` (port 3002 is only the login app's test client) |
+| `REFBASE_LOGIN_CLIENT_ID` | `refbase` |
+| `REFBASE_LOGIN_CLIENT_SECRET` | contents of `ncbj_login/server/.local/refbase-secret` |
+| `REFBASE_LOGIN_APP_URL` | `http://localhost:8000`, this app's own address |
+
+For development, start the login app first (`cd ../ncbj_login/server && npm run dev`,
+or `npm run dev:fake` for account `jkowalski`, password `test`), then
+`./scripts/run.sh`, which fills these in when it finds the secret file.
+`REFBASE_LOGIN_ISSUER= ./scripts/run.sh` forces the direct login. Plain http works
+only on `localhost`, so signing in from another computer needs HTTPS on both apps.
+
 - Projects are tied to one Active Directory group, chosen when the project is
   created from the creator's own groups. Only members of that group (directly or
   through nested groups) see the project and its documents.
 - A login lasts 14 days. Group membership is read at login, so after being added
-  to a group in AD, log out and in again to see its projects.
+  to a group in AD, log out and in again to see its projects. (The login app
+  itself remembers a password entry for 12 hours.)
 - The NCBJ domain controller offers no TLS, so the password travels unencrypted
   between the RefBase server and the domain controller. Keep RefBase on the
   internal network. Once IT installs a certificate on the DC, set

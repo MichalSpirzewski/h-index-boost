@@ -20,7 +20,7 @@ from collections.abc import Iterable
 from datetime import UTC, datetime
 
 from fastapi import Request
-from institute_auth import DirectorySettings, DirectoryUser, Group, InstituteAuth
+from institute_auth import DirectorySettings, DirectoryUser, Group, InstituteAuth, OidcSettings
 
 from app import db
 from app.models import DepartmentMember, Project, User
@@ -156,6 +156,10 @@ auth = InstituteAuth(
     # Read everyone in the user's department at login (stored by DbUserStore):
     # groundwork for telling department papers apart, see people.department_authors.
     with_department_roster=True,
+    # With REFBASE_LOGIN_ISSUER set, people sign in at the central NCBJ login app
+    # and the REFBASE_LDAP_ settings are unused; without it RefBase asks for the
+    # password itself and checks it against the directory.
+    oidc=OidcSettings.from_env("REFBASE_LOGIN_"),
 )
 
 

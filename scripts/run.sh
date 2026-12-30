@@ -69,7 +69,25 @@ fi
 
 source "$CONDA_BASE/bin/activate" "$CONDA_ENV"
 
-# Institute login (Active Directory). Not secrets — the address of the NCBJ
+# Central NCBJ login app (ncbj_login/server, started there with `npm run dev`).
+# Used when a checkout next to this one has created RefBase's client secret;
+# otherwise, or with REFBASE_LOGIN_ISSUER= (empty), RefBase falls back to asking
+# for the password itself (REFBASE_LDAP_* below).
+LOGIN_SECRET_FILE="${NCBJ_LOGIN_DIR:-$REPO_ROOT/../ncbj_login}/server/.local/refbase-secret"
+if [[ -z "${REFBASE_LOGIN_ISSUER+set}" && -r "$LOGIN_SECRET_FILE" ]]; then
+  export REFBASE_LOGIN_ISSUER="http://localhost:3001"
+  export REFBASE_LOGIN_CLIENT_ID="${REFBASE_LOGIN_CLIENT_ID:-refbase}"
+  export REFBASE_LOGIN_CLIENT_SECRET="${REFBASE_LOGIN_CLIENT_SECRET:-$(<"$LOGIN_SECRET_FILE")}"
+  # Must match the return address registered in ncbj_login/server/dev/apps.json.
+  export REFBASE_LOGIN_APP_URL="${REFBASE_LOGIN_APP_URL:-http://localhost:8000}"
+fi
+if [[ -n "${REFBASE_LOGIN_ISSUER:-}" ]]; then
+  echo "info: login through $REFBASE_LOGIN_ISSUER; open RefBase at ${REFBASE_LOGIN_APP_URL:-}" >&2
+else
+  echo "info: login directly against Active Directory (no login app configured)" >&2
+fi
+
+# Direct institute login (Active Directory), the fallback. Not secrets — the address of the NCBJ
 # domain controller — so defaulted here; override any of them from the shell.
 # The DC offers no TLS (no LDAPS, StartTLS refused), so passwords travel to it
 # unencrypted; set REFBASE_LDAP_STARTTLS=true once IT installs a certificate.

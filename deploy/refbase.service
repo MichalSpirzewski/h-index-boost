@@ -15,6 +15,12 @@ Group=refbase
 WorkingDirectory=/srv/refbase
 Environment=REFBASE_DATA_DIR=/srv/refbase/data
 
+# Once the central login app runs on the server, sign in through it instead: these
+# replace the REFBASE_LDAP_* lines below. Put REFBASE_LOGIN_CLIENT_SECRET in
+# refbase.env, and register https://refbase.ncbj.gov.pl/login/callback there.
+#Environment=REFBASE_LOGIN_ISSUER=https://login.ncbj.gov.pl
+#Environment=REFBASE_LOGIN_CLIENT_ID=refbase
+#Environment=REFBASE_LOGIN_APP_URL=https://refbase.ncbj.gov.pl
 # Institute login against NCBJ Active Directory (see README "Login").
 Environment=REFBASE_LDAP_URL=ldap://10.170.10.2
 Environment=REFBASE_LDAP_DOMAIN=CENTRUM

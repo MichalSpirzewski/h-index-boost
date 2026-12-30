@@ -13,4 +13,4 @@ itsdangerous==2.2.0
 # NCBJ Active Directory login — separate repo, shared with other NCBJ apps.
 # Pinned to a release tag so a change there never reaches RefBase unannounced;
 # bump the tag deliberately (tags are immutable releases of ncbj-login). To work on both at once: pip install -e ~/git/ncbj-login
-institute-auth @ git+ssh://git@github.com/MichalSpirzewski/ncbj_login.git@v0.2.0
+institute-auth @ git+ssh://git@github.com/MichalSpirzewski/ncbj_login.git@v0.3.0
